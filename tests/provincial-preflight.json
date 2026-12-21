@@ -1,0 +1,223 @@
+[
+    {
+        "id":  "1a",
+        "oldInput":  {
+                         "duration":  "一日游",
+                         "budget":  300,
+                         "interests":  "上午明孝陵、下午玄武湖、傍晚新街口，只去这三站",
+                         "startPoint":  "南京南站",
+                         "date":  "2026-12-25",
+                         "walking":  "适中",
+                         "revision":  {
+                                          "baseRequestId":  "12345678-1234-4123-8123-123456789abc",
+                                          "instruction":  "去掉玄武湖，仅下午调整，只去室内，少走路，上午明孝陵已经逛完，傍晚新街口不变，下雨了，想看六朝历史，其他站和时段不变"
+                                      }
+                     },
+        "baseline":  "CONFLICTING_REQUIREMENTS",
+        "baselineReason":  "点名的地点与室内、少走路或预算条件存在冲突，请调整条件；尚未调用模型。"
+    },
+    {
+        "id":  "1b",
+        "oldInput":  {
+                         "duration":  "一日游",
+                         "budget":  300,
+                         "interests":  "上午明孝陵、下午玄武湖、傍晚新街口，只去这三站",
+                         "startPoint":  "南京南站",
+                         "date":  "2026-12-25",
+                         "walking":  "适中",
+                         "revision":  {
+                                          "baseRequestId":  "12345678-1234-4123-8123-123456789abc",
+                                          "instruction":  "去掉玄武湖，仅下午调整，只去室内，只去免费场馆，下雨了，想去南京博物院，其他站和时段不变"
+                                      }
+                     },
+        "baseline":  "CONFLICTING_REQUIREMENTS",
+        "baselineReason":  "点名的地点与室内、少走路或预算条件存在冲突，请调整条件；尚未调用模型。"
+    },
+    {
+        "id":  "2a",
+        "oldInput":  {
+                         "duration":  "一日游",
+                         "budget":  300,
+                         "interests":  "上午明孝陵、下午玄武湖、傍晚新街口，只去这三站",
+                         "startPoint":  "南京南站",
+                         "date":  "2026-12-25",
+                         "walking":  "适中",
+                         "revision":  {
+                                          "baseRequestId":  "12345678-1234-4123-8123-123456789abc",
+                                          "instruction":  "去掉玄武湖，仅下午调整，想去六朝博物馆，其他站和时段不变"
+                                      }
+                     },
+        "baseline":  "放行",
+        "baselineReason":  null
+    },
+    {
+        "id":  "2b",
+        "oldInput":  {
+                         "duration":  "一日游",
+                         "budget":  300,
+                         "interests":  "上午明孝陵、下午玄武湖、傍晚新街口，只去这三站。去掉玄武湖，仅下午调整，想去六朝博物馆，其他站和时段不变",
+                         "startPoint":  "南京南站",
+                         "date":  "2026-12-25",
+                         "walking":  "适中",
+                         "revision":  {
+                                          "baseRequestId":  "22345678-1234-4123-8123-123456789abc",
+                                          "instruction":  "去掉六朝博物馆，仅下午调整，想去南京博物院，其他站和时段不变"
+                                      }
+                     },
+        "baseline":  "放行",
+        "baselineReason":  null
+    },
+    {
+        "id":  "3a",
+        "oldInput":  {
+                         "duration":  "一日游",
+                         "budget":  300,
+                         "interests":  "上午明孝陵、下午玄武湖、傍晚新街口，只去这三站",
+                         "startPoint":  "南京南站",
+                         "date":  "2026-12-28",
+                         "walking":  "适中",
+                         "revision":  {
+                                          "baseRequestId":  "12345678-1234-4123-8123-123456789abc",
+                                          "instruction":  "去掉玄武湖，仅下午调整，想去六朝博物馆，其他站和时段不变"
+                                      }
+                     },
+        "baseline":  "CLOSED_ON_TRIP_DATE",
+        "baselineReason":  "六朝博物馆在所选日期触发常规闭馆规则，请更换日期或地点；特殊开放以官方公告为准。尚未调用模型。"
+    },
+    {
+        "id":  "3b",
+        "oldInput":  {
+                         "duration":  "一日游",
+                         "budget":  300,
+                         "interests":  "上午明孝陵、下午玄武湖、傍晚新街口，只去这三站",
+                         "startPoint":  "南京南站",
+                         "date":  "2026-10-05",
+                         "walking":  "适中",
+                         "revision":  {
+                                          "baseRequestId":  "12345678-1234-4123-8123-123456789abc",
+                                          "instruction":  "去掉玄武湖，仅下午调整，想去六朝博物馆，其他站和时段不变"
+                                      }
+                     },
+        "baseline":  "放行",
+        "baselineReason":  null
+    },
+    {
+        "id":  "4a",
+        "oldInput":  {
+                         "duration":  "一日游",
+                         "budget":  100,
+                         "interests":  "上午明孝陵、下午玄武湖、傍晚新街口，只去这三站",
+                         "startPoint":  "南京南站",
+                         "date":  "2026-12-25",
+                         "walking":  "适中",
+                         "revision":  {
+                                          "baseRequestId":  "12345678-1234-4123-8123-123456789abc",
+                                          "instruction":  "去掉玄武湖，仅下午调整，想去六朝博物馆，其他站和时段不变"
+                                      }
+                     },
+        "baseline":  "放行",
+        "baselineReason":  null
+    },
+    {
+        "id":  "4b",
+        "oldInput":  {
+                         "duration":  "一日游",
+                         "budget":  99,
+                         "interests":  "上午明孝陵、下午玄武湖、傍晚新街口，只去这三站",
+                         "startPoint":  "南京南站",
+                         "date":  "2026-12-25",
+                         "walking":  "适中",
+                         "revision":  {
+                                          "baseRequestId":  "12345678-1234-4123-8123-123456789abc",
+                                          "instruction":  "去掉玄武湖，仅下午调整，想去六朝博物馆，其他站和时段不变"
+                                      }
+                     },
+        "baseline":  "CONFLICTING_REQUIREMENTS",
+        "baselineReason":  "点名地点的成人参考票价小计已超过预算，请调整地点或预算；尚未调用模型。"
+    },
+    {
+        "id":  "4c",
+        "oldInput":  {
+                         "duration":  "一日游",
+                         "budget":  300,
+                         "interests":  "上午明孝陵、下午玄武湖、傍晚新街口，只去这三站",
+                         "startPoint":  "南京南站",
+                         "date":  "2026-12-25",
+                         "walking":  "适中",
+                         "revision":  {
+                                          "baseRequestId":  "12345678-1234-4123-8123-123456789abc",
+                                          "instruction":  "去掉玄武湖，仅下午调整，想去总统府，其他站和时段不变"
+                                      }
+                     },
+        "baseline":  "放行",
+        "baselineReason":  null
+    },
+    {
+        "id":  "5a",
+        "oldInput":  {
+                         "duration":  "一日游",
+                         "budget":  300,
+                         "interests":  "上午明孝陵、下午玄武湖、傍晚新街口，只去这三站",
+                         "startPoint":  "南京南站",
+                         "date":  "2026-12-25",
+                         "walking":  "适中",
+                         "revision":  {
+                                          "baseRequestId":  "12345678-1234-4123-8123-123456789abc",
+                                          "instruction":  "去掉玄武湖，仅下午调整，想去新街口，其他站和时段不变"
+                                      }
+                     },
+        "baseline":  "放行",
+        "baselineReason":  null
+    },
+    {
+        "id":  "5b",
+        "oldInput":  {
+                         "duration":  "一日游",
+                         "budget":  300,
+                         "interests":  "上午明孝陵、下午玄武湖、傍晚新街口，只去这三站",
+                         "startPoint":  "南京南站",
+                         "date":  "2026-12-25",
+                         "walking":  "适中",
+                         "revision":  {
+                                          "baseRequestId":  "12345678-1234-4123-8123-123456789abc",
+                                          "instruction":  "去掉玄武湖，仅下午调整，只去室内，想去总统府，其他站和时段不变"
+                                      }
+                     },
+        "baseline":  "CONFLICTING_REQUIREMENTS",
+        "baselineReason":  "点名的地点与室内、少走路或预算条件存在冲突，请调整条件；尚未调用模型。"
+    },
+    {
+        "id":  "5c",
+        "oldInput":  {
+                         "duration":  "一日游",
+                         "budget":  300,
+                         "interests":  "上午明孝陵、下午玄武湖、傍晚新街口，只去这三站",
+                         "startPoint":  "南京南站",
+                         "date":  "2026-12-25",
+                         "walking":  "适中",
+                         "revision":  {
+                                          "baseRequestId":  "12345678-1234-4123-8123-123456789abc",
+                                          "instruction":  "去掉玄武湖，仅下午调整，只去免费场馆，想去六朝博物馆，其他站和时段不变"
+                                      }
+                     },
+        "baseline":  "CONFLICTING_REQUIREMENTS",
+        "baselineReason":  "点名的地点与室内、少走路或预算条件存在冲突，请调整条件；尚未调用模型。"
+    },
+    {
+        "id":  "5d",
+        "oldInput":  {
+                         "duration":  "一日游",
+                         "budget":  300,
+                         "interests":  "上午明孝陵、下午玄武湖、傍晚新街口，只去这三站",
+                         "startPoint":  "南京南站",
+                         "date":  "2026-12-25",
+                         "walking":  "适中",
+                         "revision":  {
+                                          "baseRequestId":  "12345678-1234-4123-8123-123456789abc",
+                                          "instruction":  "去掉新街口，仅傍晚调整，想去六朝博物馆，其他站和时段不变"
+                                      }
+                     },
+        "baseline":  "放行",
+        "baselineReason":  null
+    }
+]

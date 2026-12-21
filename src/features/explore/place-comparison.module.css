@@ -1,0 +1,141 @@
+.guide {
+  margin-top: 16px;
+  color: var(--wine);
+  font-size: 14px;
+}
+
+.bar,
+.links {
+  display: flex;
+  align-items: center;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+}
+
+.bar strong {
+  padding-left: 12px;
+  border-left: 3px solid #b58b54;
+}
+
+.bar button {
+  min-height: 44px;
+  padding: 0 4px;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bar button:hover,
+.bar button[aria-expanded="true"] {
+  text-decoration: none;
+  background: #f2dfbf;
+  border-radius: 12px;
+  padding-inline: 12px;
+}
+
+.panel {
+  margin-top: 4px;
+  padding: clamp(14px, 2vw, 24px);
+  background: var(--paper);
+  border-radius: 18px;
+  border: 1px solid #ddcab0;
+}
+
+.panel h3 {
+  font-size: clamp(17px, 2vw, 21px);
+  margin-bottom: 14px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  gap: 16px;
+  overflow: hidden;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+}
+
+.choice:hover,
+.choice[aria-pressed="true"] {
+  border-color: var(--wine);
+}
+
+.choice[aria-pressed="true"] {
+  background: var(--wine);
+  color: white;
+}
+
+.choice img {
+  width: clamp(84px, 12vw, 144px);
+  height: 96px;
+  object-fit: cover;
+}
+
+.choice span {
+  padding: 8px 8px 8px 0;
+  line-height: 1.55;
+}
+
+.choice strong {
+  font-size: 16px;
+}
+
+.choice small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.hint,
+.result p {
+  margin: 14px 0 0;
+  color: #695446;
+}
+
+.links {
+  margin-top: 10px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  background: #f2dfbf;
+  border-radius: 12px;
+  padding-inline: 12px;
+}
+
+.links a:first-child {
+  margin-right: auto;
+  font-size: 13px;
+}
+
+.links .plan {
+  padding: 0 18px;
+  border-radius: 24px;
+  background: var(--gold);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 700px) {
+  .pair { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .choice { gap: 10px; }
+  .choice img { width: 84px; height: 80px; }
+  .choice strong { font-size: 15px; }
+  .bar { gap: 0 8px; font-size: 13px; }
+  .links a:first-child { width: 100%; }
+}
