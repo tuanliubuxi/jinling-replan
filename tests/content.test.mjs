@@ -61,7 +61,9 @@ test("新收录目的地和别名能成为实际需求，博物馆名称不串�
 
 test("纯逛吃不会用观光景点代替，远郊不挤入普通市内候选", () => {
   const food = selectPlanningPlaces({ ...input, interests: "只想吃小吃和逛吃" }, places);
-  assert.ok(food.length >= 1 && food.every(place => place.category === "美食街巷"));
+  assert.ok(food.length >= 1 && food.every(place => place.category === "美食街巷" || ["laomendong","fuzimiao","xinanli"].includes(place.id)));
+  const half = selectPlanningPlaces({...input, duration:"半日游", interests:"只想吃小吃"},places);
+  assert.deepEqual(half.map(p=>p.id),["kexiang"]);
   assert.ok(!selectPlanningPlaces({ ...input, interests: "第一次来，随便看看" }, places).some(place => place.remote));
 });
 
@@ -96,7 +98,10 @@ test("图库文件、来源与逐图许可完整，明确登记素材缺口", ()
       assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
       assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
       assert.ok(photo.author && photo.caption && photo.width > 0 && photo.height > 0);
-      assert.ok(photo.license.startsWith("CC"));
+      const host = new URL(photo.sourceUrl).hostname;
+      if (host === "www.pexels.com") assert.equal(photo.licenseUrl, "https://www.pexels.com/license/");
+      else if (host === "unsplash.com") assert.equal(photo.licenseUrl, "https://unsplash.com/license");
+      else { assert.equal(host, "commons.wikimedia.org"); assert.ok(photo.license.startsWith("CC")); }
       assert.equal(new URL(photo.sourceUrl).protocol, "https:");
       assert.equal(new URL(photo.licenseUrl).protocol, "https:");
       count++;
@@ -112,4 +117,31 @@ test("初访景点与美食必须有多站候选，纯逛吃仍可单独规划",
     assert.ok(selectPlanningPlaces(mixed,places).filter(p=>p.category!=="美食街巷").length>=4);
   }
   assert.equal(planningRequirements({...input,interests:"只吃小吃，不去景点"},places).foodOnly,true);
+});
+test("所有地点提供一到三条可定位的视频，记录作者与播放量",()=>{
+  const {placeVideos}=loadModule("../src/data/place-videos.ts");
+  for(const p of places){
+    const items=placeVideos[p.id];
+    assert.ok(items.length>=1 && items.length<=3);
+    assert.equal(new Set(items.map(x=>x.id)).size,items.length);
+    for(const item of items){
+      assert.match(item.id,/^BV1[A-Za-z0-9]{9}$/);
+      assert.ok(item.title && item.author && Number.isInteger(item.views) && item.views>0);
+    }
+  }
+});
+
+test("口语初访、转折和否定句不应把复合需求缩减为单一商圈或美食街",()=>{
+  for(const interests of ["头一回来南京，想转转再吃点当地菜","初访南京，有什么好吃的和好玩的","南京没来过，想尝尝鸭血粉丝汤","别只推荐美食，也想看看地标"]){
+    const intent=planningRequirements({...input,interests},places);
+    assert.ok(intent.food && intent.sightseeing && !intent.foodOnly,interests);
+  }
+  assert.ok(!planningRequirements({...input,interests:"逛商场顺便看几处经典景点"},places).shoppingOnly);
+  assert.ok(planningRequirements({...input,interests:"第一次来，只想逛商场"},places).shoppingOnly);
+  const market = selectPlanningPlaces({...input,duration:"两日游",interests:"科巷去过了，只想吃点南京菜"},places);
+  assert.ok(market.length>=2 && !market.some(p=>p.id==="kexiang"));
+  for(const interests of ["别去科巷，改去老门东","科巷就算了，想去老门东","不去科巷但是想去老门东"]){
+    assert.deepEqual(planningRequirements({...input,interests},places).requiredPlaceIds,["laomendong"]);
+  }
+  assert.ok(planningRequirements({...input,interests:"不要错过明孝陵"},places).requiredPlaceIds.includes("mingxiaoling"));
 });

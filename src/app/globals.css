@@ -82,11 +82,20 @@ html{scroll-padding-top:24px}
 .gallery-backdrop{object-fit:cover;transform:scale(1.12);filter:blur(24px) brightness(.8);pointer-events:none}
 .gallery-photo{z-index:1}
 .gallery-arrow,.gallery-count{z-index:2}
-.footage{margin-block:18px;padding:18px 24px;display:flex;align-items:center;flex-wrap:wrap;gap:14px;justify-content:space-between;background:#f5e8d4;border:1px solid #e8d4b6;border-radius:16px}
-.footage .eyebrow{margin-bottom:4px}
+.video-guide{margin-block:28px 40px}
+.video-heading,.on-location{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline;justify-content:space-between}
+.video-heading h2{font-size:clamp(21px,2vw,28px);margin:0;overflow-wrap:anywhere}
+.video-guide small{font-size:13px;color:#785d4d;display:block}
+.video-list{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:14px}
+.video-link{display:flex;gap:14px;align-items:center;padding:18px;background:#fffdf8;border-radius:16px;border:1px solid #e2ceaf;color:var(--wine);overflow-wrap:anywhere}
+.video-link:hover,.video-link:focus-visible{border-color:#ac7951;background:#fff1d8}
+.video-play{flex:none;width:40px;height:40px;display:grid;place-items:center;padding-left:3px;border-radius:50%;color:#f8d38b;background:#60251d;font-size:14px}
+.on-location{margin-top:15px;justify-content:flex-start;padding:16px 20px;border-radius:15px;background:#f5e7cf;color:var(--wine)}
+.on-location a{font-size:14px;font-weight:600;padding:7px 14px;border-radius:24px;background:#fff9ee}
+.on-location a:hover{background:var(--gold)}
 button.text-button,.version-history button.text-button,.plan-result button.text-button{border:1px solid #dcbf99;color:var(--wine);padding:9px 17px;line-height:1.5;background:#fff7e9;border-radius:22px;cursor:pointer;text-decoration:none;text-align:left}
 button.text-button:enabled:hover,.version-history button.text-button:enabled:hover,.plan-result button.text-button:enabled:hover{background:var(--wine);color:#fff8e8}
 button:disabled{opacity:.65}
 button:hover,.button:hover,nav a:hover{text-decoration:none}
 .planner :is(input:not([type=checkbox]),select,textarea):focus{outline:2px solid #a56532;outline-offset:2px}
-@media(max-width:700px){.navbar{padding-block:13px}.navbar nav{width:100%;justify-content:space-between}.plan-stops{padding-left:18px}.footage{padding:16px}.planner .button{max-width:100%}}
+@media(max-width:700px){.navbar{padding-block:13px}.navbar nav{width:100%;justify-content:space-between}.plan-stops{padding-left:18px}.video-link{padding:14px}.planner .button{max-width:100%}}

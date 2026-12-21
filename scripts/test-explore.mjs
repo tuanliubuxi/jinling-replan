@@ -95,6 +95,11 @@ try {
   for (const place of places) {
     const response = await fetch(`${base}/explore/${place.id}`);
     if (response.status !== 200) throw new Error(`Page failed: ${place.id}`);
+    const html = await response.text();
+    const links = html.match(/href="https:\/\/www\.bilibili\.com\/video\/BV1[0-9a-zA-Z]{9}\/[^"]*"/g) || [];
+    expect(links.length).toBeGreaterThanOrEqual(1);
+    expect(links.length).toBeLessThanOrEqual(3);
+    if (place.id === "yuyuan") expect(links.join()).toContain("?p=6");
     for (const photo of placeImages[place.id] || []) {
       const image = await fetch(base + photo.src);
       if (!image.ok || !(image.headers.get("content-type") || "").includes("image/")) throw new Error(`Image failed: ${photo.src}`);

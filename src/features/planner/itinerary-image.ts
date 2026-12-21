@@ -178,10 +178,10 @@ export async function makeItineraryImage(result: PlanResult, signal: AbortSignal
     }
     y = text("转场时间仅供参考。出发前核实开放时间、票价和余票。", 20, y, 360, 13, muted) + 17;
     if (credits.length) {
-      y = text("图片来自 Wikimedia Commons，等比缩放，沿用原许可", 20, y, 360, 11, muted, true) + 3;
+      y = text("图片与作者 · 图片许可及来源如下", 20, y, 360, 11, muted, true) + 3;
       for (const { place, photo } of credits) {
-        const source = decodeURIComponent(photo.sourceUrl.split("/wiki/File:").pop()!);
-        y = text(`${place.name} · ${photo.author} · ${photo.license} · File:${source}`, 20, y, 360, 10, muted) + 3;
+        const source = photo.sourceUrl.includes("/wiki/File:") ? "Wikimedia Commons · File:" + decodeURIComponent(photo.sourceUrl.split("/wiki/File:").pop()!) : photo.sourceUrl;
+        y = text(`${place.name} · ${photo.author} · ${photo.license} · ${source}`, 20, y, 360, 10, muted) + 3;
       }
       const licenses = new Set(credits.map(stop => stop.photo.licenseUrl));
       for (const license of licenses) y = text(license, 20, y, 360, 10, muted);

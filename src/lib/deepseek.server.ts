@@ -34,11 +34,11 @@ export async function generatePlan(input: PlanRequest, signal: AbortSignal, base
   const availableIds = new Set(availablePlaces(input, places).map(place => place.id));
   if (requirements.requiredPlaceIds.some(id => !availableIds.has(id))) throw new PlanError("CONFLICTING_REQUIREMENTS", "需要的游览体验与日期、室内、体力或预算条件冲突，请调整条件。尚未调用模型。", 422);
   if (requirements.shoppingOnly && input.duration === "两日游") throw new PlanError("INSUFFICIENT_SHOPPING_DATA", "目前购物资料集中在新街口一个商圈，不能可靠地编成两天不重复的路线。请改为半日/一日，或补充其他兴趣。尚未调用模型。", 422);
-  if (requirements.foodOnly && input.duration === "两日游" && !requirements.singleDestination) throw new PlanError("INSUFFICIENT_DATA","目前专门的美食街巷只有科巷。可加上沿途景点和当地小吃，或改为半日逛吃。尚未调用模型。",422);
   if (requirements.singleDestination && input.duration === "两日游") throw new PlanError("INSUFFICIENT_DATA", "你只选择了一处目的地，目前不能将同一地点重复编成两天路线。请缩短时长或补充其他地点。尚未调用模型。", 422);
   const capacity = (input.duration === "半日游" || policy.lowWalking ? 2 : 3) * (input.duration === "两日游" ? 2 : 1);
   if (requirements.requiredPlaceIds.length > capacity) throw new PlanError("CONFLICTING_REQUIREMENTS", "点名的主要目的地超过这次时长的建议数量，请减少地点或增加游玩时间。尚未调用模型。", 422);
   const candidates = selectPlanningPlaces(input, places);
+  if (candidates.length < (input.duration === "两日游" ? 2 : 1)) throw new PlanError("INSUFFICIENT_DATA", "符合偏好的地点数量不足，请放宽条件或缩短时长。尚未调用模型。",422);
   const singleStop = requirements.shoppingOnly || requirements.singleDestination || candidates.length === 1;
   const context = candidates.map(place => ({ ...planningContext(place, places), visitReference: visitReferences[place.id], dailyAvailability: visitSchedule(place.id, input) }));
   return requestTool("submit_itinerary", {
@@ -58,10 +58,12 @@ export async function generatePlan(input: PlanRequest, signal: AbortSignal, base
     }
     return presentPlan(draft, input, generation);
   }).catch(error => {
-    // 只对未指定地点和额外限制的通用初访请求提供备选。异常用量仍展示。
+    // 只剥离已识别的排除项，保留其他限制。备选仍需通过完整行程校验。
+    const generic = places.filter(p => policy.excluded.includes(p.id))
+      .reduce((s,p) => s.replaceAll(p.name, ""), input.interests);
     const simple = requirements.food && requirements.sightseeing && !input.revision && !requirements.requiredPlaceIds.length &&
-      input.duration !== "半日游" && !policy.indoorOnly && !policy.excluded.length &&
-      !input.interests.replace(/第一次|初次|初访|来|到|南京|旅游|旅行|好吃的|推荐|给我|一些|特色|景点|美食|想看|想吃|和|与|经典|必去|热门|当地|请|[，。、！？,!?\s]/g,"");
+      input.duration !== "半日游" && !policy.indoorOnly &&
+      !generic.replace(/第一次|头一回|头一趟|初来|首次|头次|好玩的|地方|去过了|逛过了|不想再去|小吃|初次|初访|来|到|南京|旅游|旅行|好吃的|推荐|给我|一些|些|特色|景点|美食|想看|想吃|和|与|经典|必去|热门|当地|请|[，。、！？,!?\s]/g,"");
     if (!simple || !(error instanceof PlanError) || !["INVALID_AI_OUTPUT","UNSATISFIED_INTERESTS","UNSATISFIED_CONSTRAINTS"].includes(error.code)) throw error;
     try { return firstVisitGuide(input, error.generation); } catch { throw error; }
   });

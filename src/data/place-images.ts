@@ -287,6 +287,34 @@ export const placeImages: Record<string, PlaceImage[]> = {
       "takenAt": "2006-09-16",
       "reviewedAt": "2026-11-16",
       "changes": "缩放并转为 WebP"
+    },
+    {
+      "src": "/images/places/wutong/avenue.webp",
+      "width": 1200,
+      "height": 1800,
+      "alt": "南京梧桐景观参考 · 初秋树冠与弯道，具体路段未标注",
+      "caption": "南京梧桐景观参考 · 初秋树冠与弯道，具体路段未标注",
+      "author": "1 Cheng Shi Song真誠真實 自信自在",
+      "sourceUrl": "https://www.pexels.com/photo/serene-tree-lined-avenue-in-nanjing-china-33792543/",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "takenAt": "2025-09-06",
+      "reviewedAt": "2026-12-22",
+      "changes": "等比缩放，转为 WebP"
+    },
+    {
+      "src": "/images/places/wutong/trees.webp",
+      "width": 1600,
+      "height": 1078,
+      "alt": "南京林荫道路参考 · 夏日树干与纵深，具体路段未标注",
+      "caption": "南京林荫道路参考 · 夏日树干与纵深，具体路段未标注",
+      "author": "1 Cheng Shi Song真誠真實 自信自在",
+      "sourceUrl": "https://www.pexels.com/photo/tall-trees-around-road-20937733/",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "takenAt": "2011-07-26",
+      "reviewedAt": "2026-12-22",
+      "changes": "等比缩放，转为 WebP"
     }
   ],
   "xuanwuhu": [
@@ -649,6 +677,20 @@ export const placeImages: Record<string, PlaceImage[]> = {
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "takenAt": "2023-11-23",
+      "reviewedAt": "2026-12-22",
+      "changes": "等比缩放，转为 WebP"
+    },
+    {
+      "src": "/images/places/kexiang/night-market.webp",
+      "width": 1600,
+      "height": 1067,
+      "caption": "南京夜市参考 · 卷饼摊与街边面馆（未确认在科巷）",
+      "alt": "南京夜市参考 · 卷饼摊与街边面馆（未确认在科巷）",
+      "author": "Abderrahmane Habibi",
+      "sourceUrl": "https://www.pexels.com/photo/bustling-night-street-food-market-in-nanjing-34981672/",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "takenAt": "2025-11-02",
       "reviewedAt": "2026-12-22",
       "changes": "等比缩放，转为 WebP"
     },
@@ -1696,6 +1738,20 @@ export const placeImages: Record<string, PlaceImage[]> = {
     }
   ],
   "yuzui": [
+    {
+      "src": "/images/places/yuzui/pier.webp",
+      "width": 1600,
+      "height": 1067,
+      "alt": "鱼嘴江岸的红白灯塔与远处的桥塔",
+      "caption": "鱼嘴江岸的红白灯塔与远处的桥塔",
+      "author": "Yuze Zhang",
+      "sourceUrl": "https://unsplash.com/photos/a-lighthouse-on-a-pier-RgeWEYTqiR0",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "takenAt": "发布于 2022-05-05，拍摄日期未注明",
+      "reviewedAt": "2026-12-22",
+      "changes": "等比缩放，转为 WebP"
+    },
     {
       "src": "/images/places/yuzui/c5251929a736.webp",
       "width": 1280,

@@ -132,3 +132,11 @@ test("初访混合需求遇到无效输出时，展示明确标注且经过校�
   }
   assert.equal(mock.mock.callCount(),2);
 });
+test("口语化初访两日游的备选避开已去过的科巷，不追加调用",async t=>{
+  const mock=t.mock.method(globalThis,"fetch",async()=>Response.json({choices:[]}));
+  const r=await generatePlan({...request,duration:"两日游",interests:"头一回来南京，给我推荐些好玩的地方和当地小吃，科巷去过了，不想再去"},AbortSignal.timeout(5000));
+  assert.match(r.title,/本地参考/);
+  assert.equal(r.days.length,2);
+  assert.ok(r.days.every(day=>day.stops.length>=2 && day.stops.every(s=>s.placeId!=="kexiang")));
+  assert.equal(mock.mock.callCount(),1);
+});

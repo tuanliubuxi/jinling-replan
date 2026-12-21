@@ -1,7 +1,7 @@
 import type { PlanDraft, PlanRequest } from "@/lib/plan-contract";
 import type { Place } from "@/types/place";
 import { visitReferences, transferReserve } from "@/data/travel-reference";
-import { namesFor, mentionedNames, affirmative } from "@/lib/place-match";
+import { namesFor, mentionedNames, affirmative, preference } from "@/lib/place-match";
 import { tripDates, visitDay, visitSchedule } from "@/lib/visit-schedule";
 
 export class QualityError extends Error {
@@ -10,16 +10,9 @@ export class QualityError extends Error {
 export function queryFor(input: PlanRequest) { return `${input.interests}。${input.revision?.instruction || ""}`; }
 export function policyFor(input: PlanRequest, catalog: Place[]) {
   const query = queryFor(input).toLowerCase();
-  const isExcluded = (words: string[]) => {
-    const clauses = query.split(/[，。；,;、]/).filter(clause => words.some(word => clause.includes(word)));
-    const last = clauses.at(-1) || "";
-    return words.some(word => {
-      const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return new RegExp(`(?:不去|不要|不想去|不逛|不需要|避开|删除|去掉|取消|排除)[^，。；,;、]{0,8}${escaped}|不${escaped}`).test(last);
-    });
-  };
+  const isExcluded = (words: string[]) => preference(query, words) === false;
   const excluded = catalog.filter(place => isExcluded([...mentionedNames(query, place, catalog), ...(place.id === "xinjiekou" ? ["购物", "商场", "逛街", "买东西", "shopping", "mall"] : [])])).map(place => place.id);
-  const indoorOnly = /室内|不淋雨|避雨|不去户外|不要户外/.test(query) && !/不想.{0,2}室内|不要.{0,2}室内/.test(query);
+  const indoorOnly = (/不淋雨|避雨|不去户外|不要户外/.test(query) || affirmative(query, "室内")) && !/室内外|室内.{0,4}户外.{0,4}(都行|均可|都可以)|不限室内/.test(query);
   const lowWalking = input.walking === "少走路" || /轮椅|行动不便|腿脚不便|少走路|减少步行|不爬山|不登阶/.test(query);
   const noTickets = /不买票|不去收费|只去免费/.test(query);
   const unknown = ["南京博物院", "总统府", "红山动物园", "侵华日军南京大屠杀遇难同胞纪念馆", "牛首山", "鸡鸣寺", "栖霞山", "汤山"].filter(word => query.includes(word) && !isExcluded([word]) && !catalog.some(place => namesFor(place).includes(word)));
