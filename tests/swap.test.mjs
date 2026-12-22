@@ -140,3 +140,32 @@ test("口语化初访两日游的备选避开已去过的科巷，不追加调�
   assert.ok(r.days.every(day=>day.stops.length>=2 && day.stops.every(s=>s.placeId!=="kexiang")));
   assert.equal(mock.mock.callCount(),1);
 });
+test("不同天数、预算、主题和指定站的无效模型结果均由原候选试排，保留用量",async t=>{
+  const mock=t.mock.method(globalThis,"fetch",async()=>Response.json({choices:[],usage:{prompt_tokens:32,completion_tokens:3,total_tokens:35}}));
+  const cases=[
+    {interests:"只去玄武湖",duration:"半日游",budget:0,ids:["xuanwuhu"]},
+    {interests:"六朝博物馆和玄武湖",duration:"两日游",date:"2026-12-28",ids:["six-dynasties","xuanwuhu"]},
+    {interests:"上午明孝陵、下午玄武湖、傍晚新街口，只去这三站",ids:["mingxiaoling","xuanwuhu","xinjiekou"]},
+    {interests:"想找明代历史，避开明孝陵",ids:["citywall"]},
+    {interests:"想看夜景和湖景",ids:["xuanwuhu","qinhuai_night"]},
+  ];
+  for (const {ids,...params} of cases) {
+    const r=await generatePlan({...request,...params},AbortSignal.timeout(5000));
+    const stops=r.days.flatMap(d=>d.stops);
+    assert.match(r.title,/本地参考/);
+    assert.equal(r.generation.usage.totalTokens,35);
+    assert.ok(ids.every(id=>stops.some(s=>s.placeId===id)),params.interests);
+    assert.equal(new Set(stops.map(s=>s.placeId)).size,stops.length);
+    if(params.date) assert.ok(r.days[1].stops.some(s=>s.placeId==="six-dynasties"));
+    if(params.budget===0) assert.equal(r.quality.knownTicketsYuan,0);
+    if(params.interests.includes("避开")) assert.ok(!stops.some(s=>s.placeId==="mingxiaoling"));
+  }
+  assert.equal(mock.mock.callCount(),cases.length);
+});
+test("特殊饮食、未知需求和不可满足的时段不能用通用备选替代",async t=>{
+  const mock=t.mock.method(globalThis,"fetch",async()=>Response.json({choices:[]}));
+  for (const interests of ["景点和美食，对牛肉过敏","只去夜间六朝博物馆","看星际飞船发射"]) {
+    await assert.rejects(generatePlan({...request,interests},AbortSignal.timeout(5000)),e=>e.code==="INVALID_AI_OUTPUT");
+  }
+  assert.equal(mock.mock.callCount(),3);
+});

@@ -130,6 +130,8 @@ test("模型遗漏明确要求的购物时，不把不匹配路线作为成功�
   const original = globalThis.fetch;
   try {
     globalThis.fetch = async () => success(JSON.stringify({ ...draft, days: [{ ...draft.days[0], stops: [{ ...draft.days[0].stops[0], placeId: "mingxiaoling" }] }] }));
-    await assert.rejects(fullGenerate({ ...input, interests: "明孝陵和商场都想逛" }, new AbortController().signal), error => error.code === "UNSATISFIED_INTERESTS");
+    const recovered = await fullGenerate({ ...input, interests: "明孝陵和商场都想逛" }, new AbortController().signal);
+    assert.match(recovered.title,/本地参考/);
+    assert.deepEqual(new Set(recovered.days[0].stops.map(s=>s.placeId)),new Set(["mingxiaoling","xinjiekou"]));
   } finally { globalThis.fetch = original; }
 });

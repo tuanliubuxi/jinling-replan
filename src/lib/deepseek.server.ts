@@ -1,3 +1,4 @@
+import { localItinerary } from "@/lib/local-itinerary";
 import { prepareSwap, swapTool, applySwap } from "@/lib/plan-swap";
 import { plannerPrompt } from "@/lib/planner-prompt";
 import { places, contentReviewedAt } from "@/data/places";
@@ -41,50 +42,43 @@ export async function generatePlan(input: PlanRequest, signal: AbortSignal, base
   if (candidates.length < (input.duration === "两日游" ? 2 : 1)) throw new PlanError("INSUFFICIENT_DATA", "符合偏好的地点数量不足，请放宽条件或缩短时长。尚未调用模型。",422);
   const singleStop = requirements.shoppingOnly || requirements.singleDestination || candidates.length === 1;
   const context = candidates.map(place => ({ ...planningContext(place, places), visitReference: visitReferences[place.id], dailyAvailability: visitSchedule(place.id, input) }));
-  return requestTool("submit_itinerary", {
-    system: plannerPrompt,
-    parameters: itinerarySchema(input, candidates.map(place => place.id), policy.lowWalking, singleStop),
-    payload: { request: input, requirements, policy, basePlan: base ? { title: base.title, summary: base.summary, days: base.days, budgetAdvice: base.budgetAdvice, tips: base.tips } : undefined, cityBackground: requirements.shoppingOnly ? [] : cityChapters, places: context },
-  }, signal, (data, generation) => {
-    const draft = parsePlanDraft(unwrapItinerary(data, input, policy.lowWalking, singleStop), input, candidates.map(place => place.id));
+  const ids = candidates.map(p => p.id);
+  function checked(value: unknown, generation: PlanResult["generation"]) {
+    const draft = parsePlanDraft(value, input, ids);
     assertRequiredStops(requirements.requiredPlaceIds, draft.days.flatMap(day => day.stops.filter(stop => !stop.optional).map(stop => stop.placeId)));
-    if (requirements.sightseeing && requirements.food && !singleStop) {
+    if (requirements.sightseeing && !singleStop) {
       for (const day of draft.days) {
-        const min = input.duration === "半日游" || policy.lowWalking ? 1 : 2;
-        if (day.stops.length < min || !day.stops.some(s => s.placeId !== "kexiang") || !/鸭|汤包|锅贴|牛肉|糕|豆腐|馄饨|小笼|面条|皮肚|元宵|糖芋|烧卖|烧饼/.test(day.meal)) {
-          throw new QualityError("UNSATISFIED_INTERESTS", "本次建议没有同时覆盖游览和具体南京风味，已保留输入，没有自动重试。",502);
+        const min = input.duration === "半日游" || policy.lowWalking || candidates.length < draft.days.length * 2 ? 1 : 2;
+        if (day.stops.length < min || !day.stops.some(s => candidates.find(p => p.id === s.placeId)?.category !== "美食街巷") || requirements.food && input.budget > 0 && !/鸭|汤包|锅贴|牛肉|糕|豆腐|馄饨|小笼|面条|皮肚|元宵|糖芋|烧卖|烧饼/.test(day.meal)) {
+          throw new QualityError("UNSATISFIED_INTERESTS", "本次建议未充分覆盖游览或餐饮需求，已保留输入，没有自动重试。",502);
         }
       }
     }
     return presentPlan(draft, input, generation);
+  }
+  return requestTool("submit_itinerary", {
+    system: plannerPrompt,
+    parameters: itinerarySchema(input, ids, policy.lowWalking, singleStop),
+    payload: { request: input, requirements, policy, basePlan: base ? { title: base.title, summary: base.summary, days: base.days, budgetAdvice: base.budgetAdvice, tips: base.tips } : undefined, cityBackground: requirements.shoppingOnly ? [] : cityChapters, places: context },
+  }, signal, (data, generation) => {
+    return checked(unwrapItinerary(data, input, policy.lowWalking, singleStop), generation);
   }).catch(error => {
-    // 只剥离已识别的排除项，保留其他限制。备选仍需通过完整行程校验。
-    const generic = places.filter(p => policy.excluded.includes(p.id))
-      .reduce((s,p) => s.replaceAll(p.name, ""), input.interests);
-    const simple = requirements.food && requirements.sightseeing && !input.revision && !requirements.requiredPlaceIds.length &&
-      input.duration !== "半日游" && !policy.indoorOnly &&
-      !generic.replace(/第一次|头一回|头一趟|初来|首次|头次|好玩的|地方|去过了|逛过了|不想再去|小吃|初次|初访|来|到|南京|旅游|旅行|好吃的|推荐|给我|一些|些|特色|景点|美食|想看|想吃|和|与|经典|必去|热门|当地|请|[，。、！？,!?\s]/g,"");
-    if (!simple || !(error instanceof PlanError) || !["INVALID_AI_OUTPUT","UNSATISFIED_INTERESTS","UNSATISFIED_CONSTRAINTS"].includes(error.code)) throw error;
-    try { return firstVisitGuide(input, error.generation); } catch { throw error; }
+    if (signal.aborted || !(error instanceof PlanError) || !error.generation ||
+      !["INVALID_AI_OUTPUT","UNSATISFIED_INTERESTS","UNSATISFIED_CONSTRAINTS"].includes(error.code)) throw error;
+    let result: PlanResult | undefined;
+    const generation = error.generation;
+    localItinerary(input, candidates, requirements, policy.lowWalking, draft => {
+      try {
+        result = checked(draft, generation);
+        return true;
+      } catch (failure) {
+        if (failure instanceof QualityError) return false;
+        throw error;
+      }
+    });
+    if (!result) throw error;
+    return result;
   });
-}
-
-function firstVisitGuide(input: PlanRequest, generation: PlanResult["generation"]) {
-  const routes = [
-    { ids: ["fuzimiao","laomendong"], theme: "秦淮城南的文庙与街巷", meal: "夫子庙附近用鸭血粉丝汤配小笼汤包。下午逛老门东时，按食量分一份牛肉锅贴，先看菜单和排队情况。" },
-    { ids: ["zhongshanling","xuanwuhu"], theme: "钟山与湖岸", meal: "离开钟山后再吃午饭，可选一份盐水鸭配米饭和时蔬。下午到玄武湖，只走一段湖岸，晚餐可在出园后找一碗皮肚面。" },
-  ];
-  const days = routes.slice(0, input.duration === "两日游" ? 2 : 1).map(({ ids,theme,meal }, d) => ({
-    day: d+1, theme, meal, stops: ids.map((id,i) => {
-      const p = places.find(place => place.id === id)!;
-      return { placeId:id, period:i ? "下午" : "上午", optional:false, reason:p.description,
-        activities:p.highlights.slice(0,2).map(h => h.detail), transition:p.practical.arrival };
-    }),
-  }));
-  return presentPlan({
-    title:"本地参考路线 · 初访南京", summary:"模型结果未通过校验，以下路线来自本地资料，已按日期和预算复核，未再次调用模型。建议先确认从出发地进城和返程的时间。",
-    days, budgetAdvice:["先留出正餐和进城、返程的费用。","场馆另购票和购物按需安排。"], tips:["出发前核实开放情况和预约要求。"],
-  }, input, generation);
 }
 
 async function requestTool(name: string, tool: { system: string; parameters: object; payload: object }, signal: AbortSignal,
