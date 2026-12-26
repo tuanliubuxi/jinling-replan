@@ -18,17 +18,19 @@ export function SwapPanel({ result, input, preview, target, choose, submit, adop
   }, [target, preview]);
   const find = (id: string) => result.sources.find(p => p.id === id)!;
   const selected = result.days[0].stops.find(s => s.placeId === target);
+  const route = preview ?? result;
+  const station = (plan: PlanResult, id: string) => plan.sources.find(p => p.id === id)!.name;
   const choices = preview ? [preview, ...(preview.alternative ? [preview.alternative] : [])] : [];
   return <section className={styles.panel} aria-label="局部调整" ref={panel}>
     <span className="eyebrow">CHANGE ONE STOP</span>
-    <h3>{selected ? selected.period + " · 换掉" + find(target).name : "计划有变？只换一站"}</h3>
-    <p>选一个主要站点，其余地点、时段和顺序保持不变。全天预算仍为每人 {input.budget} 元。</p>
+    <h3>{preview ? "换站预览 · 首选路线" : selected ? selected.period + " · 换掉" + find(target).name : "计划有变？只换一站"}</h3>
+    <p>{preview ? "采用后更新行程，其余站点和时段保留。" : "选一个主要站点，其余地点、时段和顺序保持不变。"}全天预算仍为每人 {input.budget} 元。</p>
     <div className={styles.route}>
-      {result.days[0].stops.map(stop =>
+      {route.days[0].stops.map(stop =>
         <button key={stop.placeId} type="button" disabled={stop.optional || waiting || pending || !!preview}
-          aria-pressed={target === stop.placeId} onClick={() => choose(stop.placeId)}>
-          <span>{stop.period} · {stop.optional ? "备选" : target ? target === stop.placeId ? "替换" : "保留" : "选择"}</span>
-          <strong>{find(stop.placeId).name}</strong>
+          aria-pressed={preview ? preview.change?.toId === stop.placeId : target === stop.placeId} onClick={() => choose(stop.placeId)}>
+          <span>{stop.period} · {stop.optional ? "备选" : preview ? preview.change?.toId === stop.placeId ? "建议改去" : "保留" : target ? target === stop.placeId ? "待替换" : "保留" : "选择"}</span>
+          <strong>{station(route, stop.placeId)}</strong>
         </button>)}
     </div>
     {selected && !preview && <form key={target} onSubmit={event => {
@@ -54,7 +56,7 @@ export function SwapPanel({ result, input, preview, target, choose, submit, adop
           <button type="button" className="text-button" onClick={() => choose("")}>取消</button></div>}
     </form>}
     {preview && <>
-      <p role="status">替换建议已就绪。采用前，下方仍显示原版。</p>
+      <p role="status">原站：{find(target).name}。选择下方方案并点击“采用”后保存新版。</p>
       <div className={styles.choices}>
         {choices.map(option => {
           const change = option.change!;
@@ -65,6 +67,7 @@ export function SwapPanel({ result, input, preview, target, choose, submit, adop
             <div>
               <span className="eyebrow">{change.alternative ? "另一种选择" : "首选"} · {place.region}</span>
               <h4><Link href={"/explore/" + place.id}>{place.name} ↗</Link></h4>
+              <p className={styles.path}>{option.days[0].stops.map(s => station(option, s.placeId)).join(" → ")}</p>
               <p>建议停留 {place.durationMinutes.join("–")} 分钟 · {place.effort}</p>
               <div className={styles.delta}><strong>全天 {option.quality?.days[0].totalReferenceMinutes} 分钟（{signed(change.minutes)}）</strong>
                 <strong>{change.tickets === null ? "门票差额待核实" : "成人门票 " + signed(change.tickets) + " 元"}</strong></div>

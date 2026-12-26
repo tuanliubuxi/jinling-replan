@@ -82,7 +82,10 @@ try {
     expect(gets).toBeGreaterThan(0);
     await page.reload();
     await expect(panel.locator("article")).toHaveCount(2);
-    await expect(title).toHaveText(original.title);
+    await expect(title).toContainText("六朝博物馆");
+    await expect(panel.locator("button[aria-pressed=true]")).toContainText("六朝博物馆");
+    await expect(panel.locator("article").first()).toContainText("明孝陵 → 六朝博物馆 → 新街口");
+    await expect(panel.locator("article").last()).toContainText("明孝陵 → 南京博物院 → 新街口");
     await expect(panel).toContainText("成人门票 +30 元");
     await expect(panel).toContainText("器物里的生活");
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();

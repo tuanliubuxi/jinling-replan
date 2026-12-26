@@ -243,15 +243,20 @@ export function PlannerForm({ initialInterests = "" }: { initialInterests?: stri
     {history.length > 0 && <nav className="version-history" aria-label="已保存的行程版本"><strong>最近的行程版本 · 切换不调用模型</strong>{history.map((version, index) => <button type="button" className="text-button" disabled={loading || !!task || !!preview} key={version.requestId} onClick={() => showVersion(version)}>{index === 0 ? "最新版本" : `先前版本 ${history.length - index}`} · {version.result.title}</button>)}<small>当前标签页最多保留5个版本，24小时有效。</small></nav>}
     </div>
     {result && <section className="plan-result" aria-labelledby="plan-title">
-      <span className="eyebrow">YOUR NANJING FIELD GUIDE</span><h2 id="plan-title" tabIndex={-1} ref={resultHeading}>{result.title}</h2><p className="plan-overview">{result.summary}</p>
+      <span className="eyebrow">YOUR NANJING FIELD GUIDE</span><h2 id="plan-title" tabIndex={-1} ref={resultHeading}>{preview ? "换站预览 · " + preview.title : result.title}</h2>
+      {!preview && <p className="plan-overview">{result.summary}</p>}
+
+      {!preview && <>
       {resultInput ? <p className="notice result-input">这份攻略依据：{resultInput.date} · {resultInput.duration} · 兴趣“{resultInput.interests}”</p> : <p className="notice result-input">这是之前保存的结果，旧版本未记录它的生成条件。</p>}
       {resultDirty && <p className="notice" role="status">你已修改条件或正在查看旧结果。下面的攻略尚未按当前表单重新生成，不会自动调用模型。</p>}
       {resultInput?.revision && <p className="notice">这次调整：{resultInput.revision.instruction}</p>}
       {result.change && <p className="notice">已将{result.change.fromName}换成{result.sources.find(p => p.id === result.change?.toId)?.name}。依据为{result.change.evidence}</p>}
+      </>}
       {resultInput?.duration === "一日游" && result.requestId && <SwapPanel key={"swap-" + result.requestId} result={result} input={resultInput}
         preview={preview} target={target} choose={chooseTarget} submit={beginTask} adopt={adopt}
         waiting={loading} seconds={elapsed} error={error} pending={!!task} resume={() => { if (task) void runTask(task); }} />}
-      {!preview && <PortableItinerary result={result} />}
+
+      {preview ? <h3>原行程详情 · 尚未采用换站建议</h3> : <PortableItinerary result={result} />}
       <GenerationStats generation={result.generation} />
       <QualityReport quality={result.quality} />
       {result.days.map(day => <section className="plan-day" key={day.day}><div className="plan-day-heading"><span>DAY {String(day.day).padStart(2, "0")}</span><div><h3>第 {day.day} 天</h3><p>{day.theme}</p></div></div><ol className="plan-stops">{day.stops.map(stop => {
